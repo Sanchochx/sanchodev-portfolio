@@ -87,7 +87,7 @@ and it is not in production.
 Tech: LangGraph, Docker Compose, Traefik, Terraform, AWS, GitHub Actions, Bash, Linux
 GitHub: https://github.com/Sanchochx/autoOps
 
-### Gestrack: Enterprise Resource Planning Application
+### GesTrack: Enterprise Resource Planning Application
 Full-Stack application designed to efficiently manage inventory and clients, featuring a containerized architecture for standardized deployment and secure role-based access. 
 Tech: Python, Flask, Docker, Docker Compose,React 19, PostgreSQL, SQLAlchemy, JWT, REST APIs, Vite
 GitHub: https://github.com/Sanchochx/GesTrack

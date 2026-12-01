@@ -42,7 +42,7 @@ export const projects: readonly Project[] = [
     href: 'https://github.com/Sanchochx/ai-debate-arena',
   },
   {
-    title: 'Gestrack: Enterprise Resource Planning Application',
+    title: 'GesTrack: Enterprise Resource Planning Application',
     summary: 'Containerized ERP for inventory and client management with role-based access.',
     description:
       'Full-Stack application designed to efficiently manage inventory and clients, featuring a containerized architecture for standardized deployment and secure role-based access.',
@@ -57,7 +57,7 @@ export const projects: readonly Project[] = [
       'JWT'
     ],
     image: '/images/projects/gestrack.jpg',
-    imageAlt: 'Gestrack dashboard showing inventory and client management.',
+    imageAlt: 'GesTrack dashboard showing inventory and client management.',
     href: 'https://github.com/Sanchochx/GesTrack',
   },
   {

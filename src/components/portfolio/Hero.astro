@@ -41,12 +41,6 @@ const secondaryRole = 'AI, DevOps & Cloud';
       </span>
     </div>
   </div>
-
-  <div class="absolute bottom-10 left-1/2 -translate-x-1/2" aria-hidden="true">
-    <div class="reveal-base reveal-slow delay-400 flex flex-col items-center gap-2">
-      <div class="scroll-line w-px h-10 bg-gradient-to-b from-primary-container/50 to-transparent"></div>
-    </div>
-  </div>
 </section>
 
 <script>
@@ -123,18 +117,8 @@ const secondaryRole = 'AI, DevOps & Cloud';
     50%       { opacity: 1;   transform: translate(-50%, -55%) scale(1.12); }
   }
 
-  .scroll-line {
-    animation: scroll-fade 2.2s ease-in-out infinite;
-  }
-
-  @keyframes scroll-fade {
-    0%, 100% { opacity: 0.25; transform: scaleY(0.7); transform-origin: top; }
-    50%       { opacity: 1;    transform: scaleY(1);   transform-origin: top; }
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .hero-bg-glow,
-    .scroll-line {
+    .hero-bg-glow {
       animation: none;
     }
   }

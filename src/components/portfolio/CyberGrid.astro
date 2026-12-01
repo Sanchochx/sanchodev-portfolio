@@ -5,10 +5,10 @@
 
 <div class="cyber-grid" aria-hidden="true">
   <div class="half half-top">
-    <div class="plane"><div class="lines"></div></div>
+    <div class="lines"></div>
   </div>
   <div class="half half-bottom">
-    <div class="plane"><div class="lines"></div></div>
+    <div class="lines"></div>
   </div>
 </div>
 
@@ -40,41 +40,57 @@
     transform: scaleY(-1);
   }
 
-  /* El plano (perspectiva + máscara) es estático; solo `.lines` se anima, vía transform. */
-  .plane {
-    position: absolute;
-    width: 300vw;
-    height: 150vh;
-    left: -100vw;
-    top: 0;
-    overflow: hidden;
-    transform-origin: top center;
-    transform: rotateX(75deg) translateZ(0);
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.2) 20%, #000 55%);
-    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.2) 20%, #000 55%);
-  }
-
-  /* Una celda extra arriba para que el desplazamiento de una celda cierre el bucle sin saltos. */
+  /* La rotación 3D y el avance van en el mismo transform: si el grid se anima dentro de un plano
+     rotado, el navegador ajusta cada paso a píxeles enteros y la perspectiva amplifica los saltos.
+     Con 620px el plano nunca queda detrás de la cámara (límite: 600px / sin 75° ≈ 621px). */
   .lines {
     position: absolute;
-    inset: calc(-1 * var(--cell)) 0 0 0;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 620px;
+    transform-origin: top center;
     background-image:
-      linear-gradient(theme('colors.primary-container / 35%') 1.5px, transparent 1.5px),
-      linear-gradient(90deg, theme('colors.primary-container / 35%') 1.5px, transparent 1.5px);
+      linear-gradient(theme('colors.primary-container / 70%') 1.5px, transparent 1.5px),
+      linear-gradient(90deg, theme('colors.primary-container / 70%') 1.5px, transparent 1.5px);
     background-size: var(--cell) var(--cell);
+    /* Alinea una línea vertical con el centro de la pantalla. */
+    background-position: calc(50% + var(--cell) / 2) 0;
     animation: grid-forward 2s linear infinite;
     will-change: transform;
   }
 
-  /* Una sola animación para ambos planos */
+  /* Desvanecido hacia el horizonte: una capa estática en vez de mask-image, que obligaría a
+     recomponer cada plano en todos los fotogramas. */
+  .cyber-grid::after {
+    --fade-near: color-mix(in srgb, var(--bg-page) 58%, transparent);
+    --fade-mid: color-mix(in srgb, var(--bg-page) 78%, transparent);
+    --fade-far: color-mix(in srgb, var(--bg-page) 90%, transparent);
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      var(--fade-near) 0%,
+      var(--fade-mid) 32.5%,
+      var(--fade-far) 45%,
+      var(--bg-page) 50%,
+      var(--fade-far) 55%,
+      var(--fade-mid) 67.5%,
+      var(--fade-near) 100%
+    );
+  }
+
+  /* Avanza exactamente una celda, así el bucle se cierra sin saltos. */
   @keyframes grid-forward {
-    from { transform: translateY(0); }
-    to { transform: translateY(var(--cell)); }
+    from { transform: rotateX(75deg) translateY(calc(-1 * var(--cell))); }
+    to { transform: rotateX(75deg) translateY(0); }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .lines { animation: none; }
+    .lines {
+      animation: none;
+      transform: rotateX(75deg);
+    }
   }
 </style>

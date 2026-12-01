@@ -93,6 +93,12 @@ html {
     transition: opacity 1s ease-out, transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
+  /* The stagger classes are also Tailwind `delay-*` utilities: outside the entrance, cancel their delay or it
+     would hold back hover transitions too. */
+  .reveal-base:not(.is-entering) {
+    transition-delay: 0s;
+  }
+
   /* Slow (3s) entrance for the hero and nav. Longhand only: the shorthand would reset the delay. */
   .reveal-base.is-entering.reveal-slow {
     transition-duration: 3s;
@@ -149,10 +155,17 @@ html {
   .card-surface {
     background-color: var(--bg-card-translucent);
     border: 1px solid var(--border-subtle);
+  }
+
+  /* Red border on hover, shared by the project and skill cards. Kept in this layer (not in scoped styles) so the
+     reveal entrance can override the transition. */
+  .card-surface,
+  .card-hover {
     transition: border-color 150ms ease-out;
   }
 
-  .card-surface:hover {
+  .card-surface:hover,
+  .card-hover:hover {
     border-color: var(--accent-border);
   }
 

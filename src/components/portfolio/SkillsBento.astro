@@ -13,8 +13,8 @@ type CategoryCard = {
 const categoryCards: readonly CategoryCard[] = [
   {
     icon: 'material-symbols:cloud',
-    title: 'Infrastructure & DevOps',
-    stack: ['Docker', 'Traefik', 'Linux', 'Git', 'CI/CD', 'Bash', 'Fail2ban', 'UFW'],
+    title: 'Cloud, Infrastructure & DevOps',
+    stack: ['AWS (EC2, IAM)', 'Terraform', 'Kubernetes', 'Ansible', 'Docker', 'Traefik', 'Linux', 'Git', 'CI/CD', 'Bash', 'Fail2ban', 'UFW'],
     span: 'large',
   },
   {
@@ -61,17 +61,17 @@ const revealDelays = ['delay-100', 'delay-200', 'delay-300', 'delay-400', 'delay
       <span class="reveal-base delay-100 block w-12 h-px bg-primary-container" aria-hidden="true"></span>
     </header>
 
-    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-gutter">
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-gutter xl:-mx-8 2xl:-mx-24">
       {
         categoryCards.map((card, i) => (
           <article
             class:list={[
               'reveal-base',
               revealDelays[Math.min(i, 4)],
-              'glass bg-[color:var(--bg-card-translucent)] rounded-lg flex',
+              'skill-card group glass card-hover bg-[color:var(--bg-card-translucent)] rounded-lg flex',
               card.span === 'large'
-                ? 'col-span-2 row-span-2 p-card-padding flex-col'
-                : 'col-span-2 p-gutter flex-row items-center gap-6',
+                ? 'col-span-2 row-span-2 p-card-padding xl:p-10 flex-col'
+                : 'col-span-2 min-h-32 md:min-h-40 p-gutter xl:p-card-padding flex-row items-center gap-6',
             ]}
           >
             {card.span === 'large' ? (
@@ -79,18 +79,18 @@ const revealDelays = ['delay-100', 'delay-200', 'delay-300', 'delay-400', 'delay
                 <div>
                   <Icon
                     name={card.icon}
-                    width={48}
-                    height={48}
+                    width={56}
+                    height={56}
                     class="text-primary-container mb-6"
                     aria-hidden="true"
                   />
-                  <h3 class="font-display text-mono-label text-on-surface uppercase">
+                  <h3 class="skill-title w-fit font-display text-mono-label text-on-surface uppercase">
                     {card.title}
                   </h3>
                 </div>
-                <ul class="flex flex-wrap gap-x-3 gap-y-1 mt-2 list-none m-0 p-0 font-display text-code-snippet text-secondary/60">
+                <ul class="flex flex-wrap gap-x-3 gap-y-1 mt-2 list-none m-0 p-0 font-display text-code-snippet text-secondary/60 group-hover:text-secondary transition-colors duration-200 ease-out">
                   {card.stack.map((tag) => (
-                    <li>{tag}</li>
+                    <li class="whitespace-nowrap">{tag}</li>
                   ))}
                 </ul>
               </>
@@ -98,16 +98,16 @@ const revealDelays = ['delay-100', 'delay-200', 'delay-300', 'delay-400', 'delay
               <>
                 <Icon
                   name={card.icon}
-                  width={36}
-                  height={36}
+                  width={44}
+                  height={44}
                   class="text-primary-container shrink-0"
                   aria-hidden="true"
                 />
                 <div>
-                  <h3 class="font-display text-mono-label text-on-surface uppercase">
+                  <h3 class="skill-title w-fit font-display text-mono-label text-on-surface uppercase">
                     {card.title}
                   </h3>
-                  <ul class="flex flex-wrap gap-x-3 gap-y-1 mt-2 list-none m-0 p-0 font-display text-code-snippet text-secondary/60">
+                  <ul class="flex flex-wrap gap-x-3 gap-y-1 mt-2 list-none m-0 p-0 font-display text-code-snippet text-secondary/60 group-hover:text-secondary transition-colors duration-200 ease-out">
                     {card.stack.map((tag) => (
                       <li class="whitespace-nowrap">{tag}</li>
                     ))}
@@ -140,3 +140,19 @@ const revealDelays = ['delay-100', 'delay-200', 'delay-300', 'delay-400', 'delay
     </div>
   </div>
 </section>
+
+<style>
+  /* Hover: the title switches to the shifting-reds effect of the project cards' label. */
+  .skill-card:hover .skill-title {
+    color: transparent;
+    background-image: var(--red-shift-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .skill-card:hover .skill-title {
+      animation: red-shift 0.25s ease-in-out infinite alternate;
+    }
+  }
+</style>
