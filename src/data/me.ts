@@ -71,7 +71,7 @@ B.Sc. in IT Engineering — Universidad Santo Tomás
 
 ## Projects (all completed)
 
-### AutoOps: Automated Technical Support Platform with AI Agents (Last project and the one Im currently working on)
+### AutoOps: AI Support Agents Deployed on AWS with Terraform (Last project and the one Im currently working on)
 Developed an incident management platform (FastAPI, React, PostgreSQL) with LangGraph AI
 agents that classify ticket severity and generate root-cause analyses, with real-time reasoning
 streamed via WebSockets.
@@ -81,6 +81,10 @@ Automated the provisioning of an Ubuntu server with idempotent Bash scripts (SSH
 UFW, systemd, backups).
 Implemented CI/CD with GitHub Actions: images tagged by commit SHA in GHCR and
 automated deployment with rollback and smoke testing.
+Defined the AWS infrastructure with Terraform and deployed it as an ephemeral, least-privilege demo
+that terminates itself at a deadline. The demo was destroyed on purpose: there is no live version
+and it is not in production.
+Tech: LangGraph, Docker Compose, Traefik, Terraform, AWS, GitHub Actions, Bash, Linux
 GitHub: https://github.com/Sanchochx/autoOps
 
 ### GESTRACK ERP 
