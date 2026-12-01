@@ -186,17 +186,17 @@ html {
     color: var(--text-title);
   }
 
-  /* 2 lines max with the space for both always reserved, so whatever sits below stays aligned across cards. */
+  /* Up to 3 lines with the space for 2 always reserved, so whatever sits below stays aligned for titles of 1-2 lines. */
   .card-title-clamp {
     min-height: calc(2em * var(--card-title-line-height));
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
     overflow: hidden;
   }
 
-  /* Short intro under a card title: up to 3 lines, height reserved so footers stay aligned. */
+  /* Short intro under a card title: up to 4 lines, height for 3 reserved (card footers align through mt-auto). */
   .card-summary {
     font-family: theme('fontFamily.sans');
     font-size: var(--card-summary-size);
@@ -205,8 +205,8 @@ html {
     min-height: calc(3em * var(--card-summary-line-height));
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
     overflow: hidden;
   }
 

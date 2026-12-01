@@ -12,14 +12,16 @@ export type Project = {
 
 export const projects: readonly Project[] = [
   {
-    title: 'AutoOps: Automated Technical Support Platform with AI Agents',
-    summary: 'AI agents that triage support incidents and stream root-cause analyses in real time.',
+    title: 'AutoOps: AI Support Agents Deployed on AWS with Terraform',
+    summary: 'AI agents that triage support incidents and stream root-cause analyses in real time, deployed on AWS as code.',
     description:
-      'Incident management platform where LangGraph AI agents triage ticket severity and generate root-cause analyses, streamed in real time. Deployed with hardened Docker containers behind Traefik (HTTPS and HSTS), idempotent Bash server provisioning, and a GitHub Actions CI/CD pipeline with rollback and smoke testing.',
+      'Incident management platform where LangGraph AI agents triage ticket severity and generate root-cause analyses, streamed in real time. Runs as hardened Docker containers behind Traefik (HTTPS and HSTS), shipped by a GitHub Actions CI/CD pipeline with rollback and smoke testing. The AWS infrastructure is defined with Terraform and deployed as an ephemeral, least-privilege demo that terminates itself at a deadline and was destroyed on purpose.',
     tech: [
       'LANGGRAPH',
-      'TRAEFIK',
       'DOCKER COMPOSE',
+      'TRAEFIK',
+      'TERRAFORM',
+      'AWS',
       'GITHUB ACTIONS',
       'BASH',
       'LINUX'
