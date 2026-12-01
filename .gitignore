@@ -35,6 +35,5 @@ pnpm-debug.log*
 !.dev.vars.example
 !.env.example
 
-# claude code: versionar instrucciones, ignorar lo local
-.claude/*
-!.claude/CLAUDE.md
+# claude code
+.claude/
