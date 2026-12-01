@@ -12,7 +12,7 @@ const MAX_INPUT = 1000;
     aria-hidden="true"
     data-state="closed"
     inert
-    class="absolute bottom-full right-0 mb-4 flex w-[min(calc(100vw_-_3rem),400px)] h-[min(80vh,600px)] bg-[color:var(--bg-card)] border border-white/10 rounded-xl shadow-2xl flex-col overflow-hidden"
+    class="absolute bottom-full right-0 mb-4 flex w-[min(calc(100vw_-_3rem),400px)] h-[min(80vh,600px)] bg-[color:var(--bg-page)] border border-white/10 rounded-xl shadow-2xl flex-col overflow-hidden"
   >
     <div class="absolute inset-0 chat-scanline pointer-events-none opacity-20"></div>
 
@@ -257,7 +257,7 @@ const MAX_INPUT = 1000;
   }
 
   .chat-msg.assistant .chat-msg-bubble {
-    background: var(--bg-card-inner);
+    background: theme('colors.surface-container-lowest');
     color: #e5e2e1;
     border: 1px solid var(--border-subtle);
     border-bottom-left-radius: 0.3rem;

@@ -4,7 +4,7 @@ import { projects } from '../../data/projects';
 
 const sectionLabel = 'PROJECTS';
 
-const revealDelays = ['delay-100', 'delay-200', 'delay-300', 'delay-400'] as const;
+const revealDelays = ['delay-100', 'delay-200', 'delay-300', 'delay-400', 'delay-500'] as const;
 
 const actionClass = 'project-action inline-flex items-center gap-2 font-sans text-xs';
 ---
@@ -21,11 +21,11 @@ const actionClass = 'project-action inline-flex items-center gap-2 font-sans tex
       <span class="reveal-base delay-100 block w-12 h-px bg-primary-container mb-6" aria-hidden="true"></span>
     </header>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-gutter">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-gutter xl:gap-4 xl:-mx-8 2xl:-mx-24">
       {
         projects.map((project, i) => (
           <article
-            class:list={['reveal-base', revealDelays[i % 4], 'project-card card-surface rounded-lg p-4 flex flex-col group relative']}
+            class:list={['reveal-base', revealDelays[i % revealDelays.length], 'project-card card-surface rounded-lg p-4 xl:py-5 2xl:p-5 flex flex-col group relative']}
           >
             <div class="card-well w-full aspect-video mb-3 overflow-hidden rounded">
               {project.image ? (
@@ -50,12 +50,14 @@ const actionClass = 'project-action inline-flex items-center gap-2 font-sans tex
               )}
             </div>
 
-            <h3 class="card-title card-title-clamp mb-2">
+            <h3 class="card-title card-title-clamp mb-3">
               {project.title.replaceAll('_', ' ')}
             </h3>
-            <p class="card-summary mb-4">{project.summary}</p>
+            <div class="flex-1 flex items-center mb-3">
+              <p class="card-summary xl:line-clamp-6">{project.summary}</p>
+            </div>
 
-            <div class="project-card-footer mt-auto pt-3">
+            <div class="project-card-footer pt-3">
               <button
                 type="button"
                 class="project-card-trigger inline-flex items-center gap-2 font-sans text-xs"
@@ -101,22 +103,29 @@ const actionClass = 'project-action inline-flex items-center gap-2 font-sans tex
             width="640"
             height="360"
             decoding="async"
-            class="w-full h-full object-cover"
+            class="modal-image-in w-full h-full object-cover"
           />
-          <div id="project-modal-placeholder" class="w-full h-full project-placeholder" role="img" hidden></div>
+          <div id="project-modal-placeholder" class="modal-image-in w-full h-full project-placeholder" role="img" hidden></div>
         </div>
 
-        <h2 id="project-modal-title" class="modal-title mb-2"></h2>
-        <p id="project-modal-description" class="project-modal-description font-sans text-body-md mb-8 leading-relaxed"></p>
+        <h2 id="project-modal-title" class="modal-title mb-2 relative">
+          {/* Screen readers get the full text at once; the typed copy is visual only. No whitespace between the typed spans: it would show at the typing point. */}
+          <span class="tw-full sr-only"></span>
+          <span aria-hidden="true"><span class="tw-typed"></span><span class="tw-caret" hidden></span><span class="tw-rest"></span></span>
+        </h2>
+        <p id="project-modal-description" class="project-modal-description font-sans text-body-md mb-8 leading-relaxed relative">
+          <span class="tw-full sr-only"></span>
+          <span aria-hidden="true"><span class="tw-typed"></span><span class="tw-caret" hidden></span><span class="tw-rest"></span></span>
+        </p>
 
         <ul id="project-modal-tags" class="flex flex-wrap gap-2 mb-8 list-none m-0 p-0"></ul>
 
         <div class="flex flex-wrap gap-4">
-          <a id="project-modal-source" href="#" target="_blank" rel="noopener noreferrer" class={actionClass}>
+          <a id="project-modal-source" href="#" target="_blank" rel="noopener noreferrer" class:list={[actionClass, 'modal-item-in']}>
             <span class="project-label"><span class="project-bracket">[</span> View Source <span class="project-bracket">]</span></span>
             <Icon name="material-symbols:terminal" width={16} height={16} aria-hidden="true" />
           </a>
-          <a id="project-modal-website" href="#" target="_blank" rel="noopener noreferrer" class:list={[actionClass, 'hidden']}>
+          <a id="project-modal-website" href="#" target="_blank" rel="noopener noreferrer" class:list={[actionClass, 'modal-item-in hidden']}>
             <span class="project-label"><span class="project-bracket">[</span> View Website <span class="project-bracket">]</span></span>
             <Icon name="material-symbols:open-in-new" width={16} height={16} aria-hidden="true" />
           </a>
@@ -130,13 +139,11 @@ const actionClass = 'project-action inline-flex items-center gap-2 font-sans tex
   import { projects } from '../../data/projects';
 
   // .card-tag lives in global.css, so it also styles these runtime-created nodes.
-  const TAG_CLASS = 'card-tag';
+  const TAG_CLASS = 'card-tag modal-item-in';
 
   const modal = document.getElementById('project-modal') as HTMLDialogElement | null;
   const get = <T extends HTMLElement>(id: string): T | null => document.getElementById(id) as T | null;
 
-  const titleEl = get('project-modal-title');
-  const descriptionEl = get('project-modal-description');
   const imageEl = get<HTMLImageElement>('project-modal-image');
   const placeholderEl = get('project-modal-placeholder');
   const tagsEl = get('project-modal-tags');
@@ -149,13 +156,81 @@ const actionClass = 'project-action inline-flex items-center gap-2 font-sans tex
   let opener: HTMLElement | null = null;
   let closeTimer: number | undefined;
 
+  // Typed title and description: the untyped part stays in place but transparent, so nothing reflows.
+  const TITLE_CHARS_PER_SECOND = 60;
+  const DESCRIPTION_CHARS_PER_SECOND = 220;
+  const TYPE_START_MS = 200; // lets the pop-up transition finish first
+  const TYPE_PAUSE_MS = 120;
+
+  interface TypedLine {
+    full: HTMLElement;
+    typed: HTMLElement;
+    caret: HTMLElement;
+    rest: HTMLElement;
+    text: string;
+  }
+
+  const getLine = (id: string): TypedLine | null => {
+    const el = get(id);
+    const full = el?.querySelector<HTMLElement>('.tw-full');
+    const typed = el?.querySelector<HTMLElement>('.tw-typed');
+    const caret = el?.querySelector<HTMLElement>('.tw-caret');
+    const rest = el?.querySelector<HTMLElement>('.tw-rest');
+    return full && typed && caret && rest ? { full, typed, caret, rest, text: '' } : null;
+  };
+
+  const titleLine = getLine('project-modal-title');
+  const descriptionLine = getLine('project-modal-description');
+  let typeFrame = 0;
+
+  const show = (line: TypedLine | null, count: number, caret: boolean): void => {
+    if (!line) return;
+    line.typed.textContent = line.text.slice(0, count);
+    line.rest.textContent = line.text.slice(count);
+    line.caret.hidden = !caret;
+  };
+
+  const setText = (line: TypedLine | null, text: string): void => {
+    if (!line) return;
+    line.text = text;
+    line.full.textContent = text;
+    show(line, reduceMotion.matches ? text.length : 0, false);
+  };
+
+  const typeText = (): void => {
+    if (reduceMotion.matches) return;
+    const titleLength = titleLine?.text.length ?? 0;
+    const descriptionLength = descriptionLine?.text.length ?? 0;
+    const titleEnd = TYPE_START_MS + (titleLength / TITLE_CHARS_PER_SECOND) * 1000;
+    const descriptionStart = titleEnd + TYPE_PAUSE_MS;
+    const total = descriptionStart + (descriptionLength / DESCRIPTION_CHARS_PER_SECOND) * 1000;
+    const typedAt = (ms: number, speed: number, length: number): number =>
+      Math.min(Math.max(Math.round((ms / 1000) * speed), 0), length);
+    let start: number | undefined;
+
+    const frame = (now: number): void => {
+      start ??= now;
+      const elapsed = now - start;
+      const onTitle = elapsed < descriptionStart;
+      const done = elapsed >= total;
+      show(titleLine, typedAt(elapsed - TYPE_START_MS, TITLE_CHARS_PER_SECOND, titleLength), onTitle);
+      show(
+        descriptionLine,
+        typedAt(elapsed - descriptionStart, DESCRIPTION_CHARS_PER_SECOND, descriptionLength),
+        !onTitle && !done,
+      );
+      if (!done) typeFrame = requestAnimationFrame(frame);
+    };
+    typeFrame = requestAnimationFrame(frame);
+  };
+
   const fill = (index: number): boolean => {
     const project = projects[index];
     if (!project) return false;
     const title = project.title.replaceAll('_', ' ');
 
-    if (titleEl) titleEl.textContent = title;
-    if (descriptionEl) descriptionEl.textContent = project.description;
+    setText(titleLine, title);
+    setText(descriptionLine, project.description);
 
     if (imageEl && placeholderEl) {
       imageEl.hidden = !project.image;
@@ -169,13 +244,18 @@ const actionClass = 'project-action inline-flex items-center gap-2 font-sans tex
     }
 
     tagsEl?.replaceChildren(
-      ...project.tech.map((tag) => {
+      ...project.tech.map((tag, i) => {
         const li = document.createElement('li');
         li.className = TAG_CLASS;
         li.textContent = tag;
+        li.style.setProperty('--item-index', String(i));
         return li;
       }),
     );
+
+    // The links continue the tags' stagger.
+    sourceEl?.style.setProperty('--item-index', String(project.tech.length));
+    websiteEl?.style.setProperty('--item-index', String(project.tech.length + 1));
 
     if (sourceEl) sourceEl.href = project.href;
     if (websiteEl) {
@@ -209,6 +289,7 @@ const actionClass = 'project-action inline-flex items-center gap-2 font-sans tex
     requestAnimationFrame(() => {
       modal.dataset.state = 'open';
     });
+    typeText();
   };
 
   const requestClose = (): void => {
@@ -241,6 +322,7 @@ const actionClass = 'project-action inline-flex items-center gap-2 font-sans tex
   // Always runs, however the dialog closed.
   modal?.addEventListener('close', () => {
     window.clearTimeout(closeTimer);
+    cancelAnimationFrame(typeFrame);
     modal.dataset.state = '';
     unlockScroll();
     opener?.focus();
@@ -391,7 +473,7 @@ const actionClass = 'project-action inline-flex items-center gap-2 font-sans tex
   }
 
   .project-modal-panel {
-    background-color: var(--bg-card);
+    background-color: var(--bg-card-translucent);
     border: 1px solid var(--border-subtle);
   }
 
@@ -418,6 +500,48 @@ const actionClass = 'project-action inline-flex items-center gap-2 font-sans tex
 
   .project-modal-description {
     color: var(--text-body);
+  }
+
+  /* Typed title/description (same look as About): untyped text keeps its space, zero-width caret. */
+  .tw-rest {
+    color: transparent;
+  }
+
+  .tw-caret {
+    border-left: 2px solid var(--accent);
+    margin: 0 -1px;
+  }
+
+  .tw-caret[hidden] {
+    display: none;
+  }
+
+  /* Entrance of the image, tags and links. Keyed to [open] (not data-state) so it restarts on every open and
+     nothing snaps while closing. Tags are created at runtime without the scope attribute, hence :global. */
+  @media (prefers-reduced-motion: no-preference) {
+    .project-modal[open] .modal-image-in {
+      animation: modal-image-in 700ms cubic-bezier(0.22, 1, 0.36, 1) 150ms backwards;
+    }
+
+    .project-modal[open] :global(.modal-item-in) {
+      animation: modal-item-in 450ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation-delay: calc(500ms + var(--item-index, 0) * 70ms);
+    }
+  }
+
+  @keyframes modal-image-in {
+    from {
+      opacity: 0;
+      transform: scale(1.06);
+      filter: blur(6px);
+    }
+  }
+
+  @keyframes modal-item-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
   }
 
   /* The dialog itself is the full-screen backdrop; the panel is centered inside it. */

@@ -30,10 +30,10 @@ const ogImageUrl = new URL(ogImage ?? '/images/brand/sanchodev_logo.png', siteUr
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
 
-    {/* Mismos valores que surface / on-surface de tailwind.config.mjs: pinta oscuro antes de que llegue el CSS externo. */}
+    {/* Mismos valores que --bg-page (global.css) y on-surface (tailwind.config.mjs): pinta oscuro antes de que llegue el CSS externo. */}
     <style is:inline>
       html {
-        background-color: #131313;
+        background-color: #000000;
         color: #e5e2e1;
       }
       body {

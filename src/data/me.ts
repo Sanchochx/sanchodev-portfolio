@@ -87,7 +87,7 @@ and it is not in production.
 Tech: LangGraph, Docker Compose, Traefik, Terraform, AWS, GitHub Actions, Bash, Linux
 GitHub: https://github.com/Sanchochx/autoOps
 
-### GESTRACK ERP 
+### Gestrack: Enterprise Resource Planning Application
 Full-Stack application designed to efficiently manage inventory and clients, featuring a containerized architecture for standardized deployment and secure role-based access. 
 Tech: Python, Flask, Docker, Docker Compose,React 19, PostgreSQL, SQLAlchemy, JWT, REST APIs, Vite
 GitHub: https://github.com/Sanchochx/GesTrack
@@ -101,7 +101,7 @@ Professional industrial landing page for a hydraulic solutions company with a dy
 Tech: Angular 17+, TypeScript, SCSS, AOS, Angular Animations, Git
 Live: https://hidrosoldaduras.com | GitHub: https://github.com/Sanchochx/hidrosoldaduras_web
 
-### Multi-Model Debate Arena
+### Multi AI Models Debate Application
 Full-stack application where 4 AI models (GPT-4o-mini, DeepSeek-chat, Llama 3.1, Gemini 2.0) debate in real time on any topic.
 - Allows choosing models and number of rounds, and receives a verdict from an AI judge
 - Supports Spanish and English language detection

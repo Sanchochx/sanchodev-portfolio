@@ -25,9 +25,10 @@
  * the rest of the page will migrate to it later.
  */
 :root {
-  --bg-page: #09090b;
+  --bg-page: #000000; /* page background (CyberGrid, html) and chat */
   --bg-card: #111114;
   --bg-card-inner: #19171a;
+  --bg-card-translucent: rgb(0 0 0 / 0.6); /* project and skill cards, details modal, nav */
   --border-subtle: #252528;
   --border-divider: #222226;
   --accent: #ff0000; /* the site's strong red (primary-container) */
@@ -62,7 +63,7 @@
 }
 
 html {
-  background-color: theme('colors.surface');
+  background-color: var(--bg-page);
 }
 
 /*
@@ -144,9 +145,9 @@ html {
 }
 
 @layer components {
-  /* Shared card design (Projects, Skills): near-black surface, subtle border, red border on hover. */
+  /* Project card design: translucent black surface, subtle border, red border on hover. */
   .card-surface {
-    background-color: var(--bg-card);
+    background-color: var(--bg-card-translucent);
     border: 1px solid var(--border-subtle);
     transition: border-color 150ms ease-out;
   }
